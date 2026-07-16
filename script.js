@@ -417,8 +417,8 @@ document.addEventListener("DOMContentLoaded", () => {
         rawQuestions = tempQuestions;
         localStorage.setItem("ppk_raw_contents", JSON.stringify(rawQuestions));
 
-        // Shuffle using Fisher-Yates alg
-        shuffledQuestions = shuffleArray(rawQuestions);
+        // No shuffle — button number matches question number directly
+        shuffledQuestions = [...rawQuestions];
         localStorage.setItem("ppk_shuffled_contents", JSON.stringify(shuffledQuestions));
 
         // Start opened log
@@ -472,17 +472,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const handleNumberClick = (num) => {
         if (openedNumbers.includes(num)) return;
 
-        // 1. Play suspense swoop audio
+        // 1. Immediately save to localStorage so refresh won't lose state
+        openedNumbers.push(num);
+        localStorage.setItem("ppk_opened_indices", JSON.stringify(openedNumbers));
+
+        // 2. Play suspense swoop audio
         playSound('swoop');
 
-        // 2. Open overlay
+        // 3. Open overlay
         revealOverlay.classList.add("active");
 
-        // 3. Inject selected number and trigger scale elements
+        // 4. Inject selected number and trigger scale elements
         selectionSphere.textContent = num;
         selectionSphere.className = "selection-sphere-zoom zoom-active";
 
-        // 4. Activate Loader label
+        // 5. Activate Loader label
         revealLoader.className = "reveal-loader loader-active";
 
         // Blur background page
@@ -490,7 +494,7 @@ document.addEventListener("DOMContentLoaded", () => {
         gridPage.style.transform = "scale(0.96)";
         gridPage.style.transition = "all 0.8s ease";
 
-        // 5. Trigger loading sequences (2 seconds delay)
+        // 6. Trigger loading sequences (2 seconds delay)
         setTimeout(() => {
             // Shrink sphere
             selectionSphere.className = "selection-sphere-zoom hide-active";
@@ -502,20 +506,16 @@ document.addEventListener("DOMContentLoaded", () => {
             const matchedQuestion = shuffledQuestions[num - 1];
             revealedQuestionText.textContent = matchedQuestion;
 
-            // 6. Highlight Card elements
+            // 7. Highlight Card elements
             cardContainer.className = "card-container reveal-active";
 
             // Play reveal sound
             playSound('chime');
 
-            // 7. Flip the card after a short timeout so user sees 3D effect
+            // 8. Flip the card after a short timeout so user sees 3D effect
             setTimeout(() => {
                 cardInner.classList.add("flipped");
             }, 300);
-
-            // 8. Push selection to local storages
-            openedNumbers.push(num);
-            localStorage.setItem("ppk_opened_indices", JSON.stringify(openedNumbers));
 
         }, 2200);
     };
